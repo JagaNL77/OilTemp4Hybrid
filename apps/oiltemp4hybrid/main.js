@@ -87,12 +87,27 @@ mgu.run({
             if (!pics[k]) pics[k] = makePicture(Gauge.W, Gauge.H, () => premultiplied(Gauge.draw(k)));
             return pics[k];
         };
+        const TABS = ['Oil temperature', 'Sources'];
+        let page = 0;
         const BOX = { x: 40, y: 60, w: 480, h: 440 };
 
-        ctx.loop('MAIN', 10, () => {
+        /* Every source of the temperature and what it says, to see which one is right on this car. */
+        const drawSources = (cv, t) => {
+            const u = b.units;
+            b.engine.survey();
+            b.engine.sources().forEach((s, i) => {
+                const y = 104 + i * 52;
+                cv.text(s.name, 60, y, 24, s.used ? t.text : t.dim, { font: s.used ? 'bold' : 'label' });
+                cv.text(s.c === null ? '--' : u.show(s.c) + ' ' + u.name, 560, y, 28, t.text, { font: 'bold', align: 'right' });
+                cv.text(s.raw + (s.used ? '   (used)' : ''), 600, y, 22, t.dim);
+            });
+        };
+
+        const render = () => {
             const t = ctx.theme(), cv = ctx.canvas(1600, 520).clear(t.bg);
-            G.frame(cv, t, ['Oil temperature'], 0, [b.testing() && { text: 'TEST' }]);
+            G.frame(cv, t, TABS, page, [b.testing() && { text: 'TEST' }]);
             b.page();
+            if (page === 1) { drawSources(cv, t); return ctx.ui.image('MAIN_GFX', cv); }
             const c = b.temp(), oil = b.engine.oil(), run = b.engine.running(), w = b.wanted(), cr = b.overlay.cr, u = b.units;
 
             const box = G.panel(cv, t, BOX.x, BOX.y, BOX.w, BOX.h) || BOX;   // (taller where the screen has room)
@@ -126,7 +141,11 @@ mgu.run({
             row(484, 'Scale', u.show(sc.midFrom) + ' to ' + u.show(sc.midTo) + ' ' + u.name + ' in the middle',
                 'blue ' + u.show(sc.cold) + ' to ' + u.show(sc.blueTo) + ', red ' + u.show(sc.redFrom) + ' to ' + u.show(sc.hot));
             return ctx.ui.image('MAIN_GFX', cv);
-        });
+        };
+        ctx.loop('MAIN', 10, render);
+        const go = (i) => { page = (i + TABS.length) % TABS.length; return render(); };
+        ctx.ui.onClick('BTN_PAGE', () => go(page + 1));
+        if (ctx.onTab) ctx.onTab((i) => i !== page && go(i));
     },
 });
 

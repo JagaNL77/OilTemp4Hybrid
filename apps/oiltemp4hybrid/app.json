@@ -2,7 +2,7 @@
   "id": "oiltemp4hybrid",
   "title": "OilTemp4Hybrid",
   "description": "Shows an engine oil temperature gauge over the high-voltage battery gauge on the instrument cluster of a plug-in hybrid",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "vendor": "custom",
   "autostart": true,
   "loggingId": "OAA7",
@@ -42,7 +42,7 @@
       "name": "MAIN",
       "kind": "canvas",
       "title": "OilTemp4Hybrid",
-      "buttons": [["BTN_TEST", "Test"], ["BTN_SETTINGS", "Settings"]]
+      "buttons": [["BTN_TEST", "Test"], ["BTN_PAGE", "Next page"], ["BTN_SETTINGS", "Settings"]]
     }
   ],
   "settings": [
