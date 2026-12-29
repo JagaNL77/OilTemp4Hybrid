@@ -1,0 +1,75 @@
+{
+  "id": "oiltemp4hybrid",
+  "title": "OilTemp4Hybrid",
+  "description": "Shows an engine oil temperature gauge over the high-voltage battery gauge on the instrument cluster of a plug-in hybrid",
+  "version": "0.3.0",
+  "vendor": "custom",
+  "autostart": true,
+  "loggingId": "OAA7",
+  "iconGlyph": "temp",
+  "mguHmi": ["ID7"],
+  "signals": {
+    "de.bmw.infotainment.vehicle.CDS": {
+      "_optional": "engine speed and oil temperature as signals (the engine unit is asked instead)",
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "the driving mode: Sport by the mode buttons is then not seen",
+      "statusFESVehicleDynamicSwitchHMI": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "_optional": "the car's temperature unit: then C, or the one chosen in the settings",
+      "statusNewCurrentUnitsStatusExt": "rs"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "_optional": "the gearbox programme: the selector in S is then not seen",
+      "dataDisplayGearbox": "s"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": ["sendTasuRequest"],
+      "_broadcasts": ["sendTasuResponse"]
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car's state: nothing is read with the ignition off, so it can sleep",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "OilTemp4Hybrid",
+      "buttons": [["BTN_TEST", "Test"], ["BTN_SETTINGS", "Settings"]]
+    }
+  ],
+  "settings": [
+    {"key": "show", "label": "Show the oil temperature", "type": "choice", "default": "never",
+      "options": [["always", "Always"], ["engine", "When the engine is running"], ["sport", "When engine or gearbox is in Sport"],
+        ["alternate", "Alternate with the battery"], ["never", "Never"]]},
+    {"key": "seconds", "label": "Alternate every", "type": "number", "unit": "s", "default": 10, "when": {"show": ["alternate"]},
+      "steps": [3, 5, 8, 10, 15, 20, 30, 45, 60, 120]},
+    {"key": "noData", "label": "No oil temperature: show the pointer at the bottom", "type": "bool", "default": false},
+    {"key": "unit", "label": "Temperature unit", "type": "choice", "default": "auto",
+      "options": [["auto", "As the car"], ["c", "°C"], ["f", "°F"]]},
+    {"key": "unitNow", "label": "Unit in use", "type": "choice", "default": "c", "hidden": true, "options": [["c", "°C"], ["f", "°F"]]},
+    {"key": "cold", "label": "Scale: blue starts at", "type": "number", "unit": "°C", "unitBy": "unitNow", "units": {"f": {"unit": "°F", "mul": 1.8, "add": 31.5}}, "default": 20, "markDefault": true,
+      "steps": [-40, -35, -30, -25, -20, -15, -10, -5, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]},
+    {"key": "blueTo", "label": "Scale: blue ends at", "type": "number", "unit": "°C", "unitBy": "unitNow", "units": {"f": {"unit": "°F", "mul": 1.8, "add": 31.5}}, "default": 70, "markDefault": true,
+      "steps": [40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95]},
+    {"key": "midFrom", "label": "Scale: middle starts at", "type": "number", "unit": "°C", "unitBy": "unitNow", "units": {"f": {"unit": "°F", "mul": 1.8, "add": 31.5}}, "default": 90, "markDefault": true,
+      "steps": [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120]},
+    {"key": "midTo", "label": "Scale: middle ends at", "type": "number", "unit": "°C", "unitBy": "unitNow", "units": {"f": {"unit": "°F", "mul": 1.8, "add": 31.5}}, "default": 110, "markDefault": true,
+      "steps": [70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130]},
+    {"key": "redFrom", "label": "Scale: red starts at", "type": "number", "unit": "°C", "unitBy": "unitNow", "units": {"f": {"unit": "°F", "mul": 1.8, "add": 31.5}}, "default": 130, "markDefault": true,
+      "steps": [100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160]},
+    {"key": "hot", "label": "Scale: red ends at", "type": "number", "unit": "°C", "unitBy": "unitNow", "units": {"f": {"unit": "°F", "mul": 1.8, "add": 31.5}}, "default": 150, "markDefault": true,
+      "steps": [120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200]},
+    {"key": "dx", "label": "Move left (-) or right (+)", "type": "number", "unit": "px", "default": 0,
+      "steps": [-40, -32, -24, -20, -16, -12, -8, -4, 0, 4, 8]},
+    {"key": "dy", "label": "Move up (-) or down (+)", "type": "number", "unit": "px", "default": 0,
+      "steps": [-40, -32, -24, -20, -16, -12, -8, -4, 0, 4]}
+  ]
+}
